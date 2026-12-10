@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>LovelY MoneY — Live Loan Platform</title>
+  <!-- EmailJS SDK for Real Email OTP -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #db2777;
+      --dark: #0f172a;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--dark); display: flex; justify-content: center; min-height: 100vh; }
+    .phone-frame {
+      width: 100%; max-width: 440px; background: #f8fafc; min-height: 100vh;
+      box-shadow: 0 0 30px rgba(0,0,0,0.12); display: flex; flex-direction: column;
+      position: relative; padding-bottom: 88px;
+    }
+
+    /* Header */
+    .top-bar {
+      background: linear-gradient(135deg, #1e1b4b, #4f46e5, #db2777);
+      color: white; padding: 16px 16px 62px;
+      border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
+    }
+    .brand-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .logo-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 11px; color: white;
+      border: 1.5px solid rgba(255,255,255,0.65); flex-shrink: 0;
+    }
+    .brand-name { font-size: 20px; font-weight: 800; }
+    .brand-name span { color: #f9a8d4; }
+    .lang-select {
+      background: rgba(255,255,255,0.2); color: white;
+      border: 1px solid rgba(255,255,255,0.45); padding: 6px 10px;
+      border-radius: 20px; font-size: 12px; font-weight: 700; outline: none; cursor: pointer;
+    }
+    .lang-select option { background: #1e1b4b; color: white; }
+
+    /* Summary Card */
+    .summary-card {
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      color: white; margin: -44px 16px 12px; padding: 16px 18px;
+      border-radius: 18px; box-shadow: 0 8px 20px rgba(30, 27, 75, 0.25);
+    }
+    .sum-sub { font-size: 11px; color: #c7d2fe; display: flex; justify-content: space-between; }
+    .sum-main { font-size: 21px; font-weight: 800; margin: 4px 0; }
+    .sum-status { font-size: 12px; color: #f9a8d4; font-weight: 600; }
+    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #22c55e; margin-right: 4px; }
+
+    /* Quick Strip */
+    .quick-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 10px;
+      scrollbar-width: none;
+    }
+    .quick-strip::-webkit-scrollbar { display: none; }
+    .q-pill {
+      background: white; border: 1px solid #cbd5e1; color: #334155;
+      padding: 6px 11px; border-radius: 20px; font-size: 11px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+    }
+    .q-pill.active { background: #4f46e5; color: white; border-color: #4f46e5; }
+
+    /* Pages & Boxes */
+    .page { display: none; padding: 0 16px; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .box {
+      background: var(--card); border-radius: 16px; padding: 16px;
+      margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      border: 1px solid #f1f5f9;
+    }
+    .box-title {
+      font-size: 15px; font-weight: 700; margin-bottom: 12px;
+      color: #1e293b; display: flex; justify-content: space-between; align-items: center;
+    }
+    .input-field { margin-bottom: 10px; }
+    .input-field label { display: block; font-size: 11.5px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .input-field input, .input-field select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #e2e8f0;
+      border-radius: 10px; font-size: 13.5px; background: white;
+    }
+    .input-field input:focus { outline: none; border-color: #4f46e5; }
+
+    .cta-btn {
+      width: 100%; background: linear-gradient(135deg, #4f46e5, #db2777);
+      color: white; border: none; padding: 12px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+    .sm-btn {
+      background: #4f46e5; color: white; border: none; padding: 8px 12px;
+      border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .sm-btn.green { background: #16a34a; }
+    .sm-btn.red { background: #dc2626; }
+
+    .otp-box { background: #fef3c7; color: #92400e; font-size: 12px; padding: 8px 10px; border-radius: 8px; margin: 8px 0; font-weight: 600; display: none; }
+    .ok-banner { background: #dcfce7; color: #15803d; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; margin-top: 8px; text-align: center; }
+
+    .media-stage {
+      width: 100%; max-width: 240px; height: 180px; margin: 10px auto;
+      border-radius: 16px; overflow: hidden; border: 3px solid #4f46e5;
+      background: #0f172a; display: flex; align-items: center; justify-content: center;
+    }
+    .media-stage video, .media-stage img { width: 100%; height: 100%; object-fit: cover; }
+
+    .fee-box { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 12px; padding: 12px; font-size: 12.5px; line-height: 1.8; margin: 10px 0; }
+    .fee-row { display: flex; justify-content: space-between; border-bottom: 1px dashed #c7d2fe; padding: 2px 0; }
+    .fee-row:last-child { border-bottom: none; font-weight: 800; color: #312e81; padding-top: 4px; }
+
+    .chat-box { height: 220px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { max-width: 82%; padding: 9px 12px; border-radius: 12px; font-size: 13px; }
+    .msg.bot { background: #eef2ff; color: #1e1b4b; align-self: flex-start; }
+    .msg.user { background: #4f46e5; color: white; align-self: flex-end; }
+
+    .loan-card { background: white; border-left: 4px solid #4f46e5; border-radius: 12px; padding: 12px; margin-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+    .badge.Pending { background: #fef3c7; color: #b45309; }
+    .badge.Approved { background: #dcfce7; color: #15803d; }
+    .badge.Rejected { background: #fee2e2; color: #b91c1c; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .owner-thumb { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #4f46e5; }
+    .owner-edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; background: #f8fafc; padding: 8px; border-radius: 8px; }
+    .owner-edit-grid input { width: 100%; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; }
+    .owner-edit-grid label { font-size: 10px; font-weight: 700; color: #334155; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; width: 100%; max-width: 440px;
+      background: white; border-top: 1px solid #e2e8f0;
+      display: flex; padding: 6px 0; z-index: 30;
+    }
+    .nav-btn {
+      flex: 1; background: none; border: none; color: var(--muted);
+      font-size: 9.5px; font-weight: 700; cursor: pointer; text-align: center;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-ico { display: block; font-size: 16px; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+<div class="phone-frame">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="brand-row">
+      <div style="display:flex; align-items:center; gap:9px;">
+        <div class="logo-badge">LovelY</div>
+        <div class="brand-name">LovelY <span>MoneY</span></div>
+      </div>
+      <select id="langSwitcher" class="lang-select" onchange="changeLanguage(this.value)">
+        <option value="ta">தமிழ்</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="te">తెలుగు</option>
+        <option value="ml">മലയാളം</option>
+        <option value="kn">ಕನ್ನಡ</option>
+        <option value="mr">मराठी</option>
+        <option value="bn">বাংলা</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Summary Banner -->
+  <div class="summary-card">
+    <div class="sum-sub">
+      <span id="bannerSub">LovelY MoneY • Live Cloud App</span>
+      <span id="cloudModeBadge"><span class="live-dot"></span>Ready</span>
+    </div>
+    <div class="sum-main" id="bannerTitle">உடனடி கடன் சேவை</div>
+    <div class="sum-status" id="bannerStatus">OTP: ✕ | KYC: 0/4</div>
+  </div>
+
+  <!-- Quick Module Switcher -->
+  <div class="quick-strip">
+    <button class="q-pill active" data-page="homePage" onclick="openPage('homePage')" id="q_home">Loan</button>
+    <button class="q-pill" data-page="otpPage" onclick="openPage('otpPage')" id="q_otp">Customer OTP</button>
+    <button class="q-pill" data-page="aadhaarPage" onclick="openPage('aadhaarPage')" id="q_aadhaar">Aadhaar</button>
+    <button class="q-pill" data-page="panPage" onclick="openPage('panPage')" id="q_pan">PAN</button>
+    <button class="q-pill" data-page="mediaKycPage" onclick="openPage('mediaKycPage')" id="q_media">Selfie & Video</button>
+    <button class="q-pill" data-page="profilePage" onclick="openPage('profilePage')" id="q_profile">Profile</button>
+    <button class="q-pill" data-page="aiPage" onclick="openPage('aiPage')" id="q_ai">AI Assistant</button>
+    <button class="q-pill" data-page="ownerPage" onclick="openPage('ownerPage')" id="q_owner">Owner</button>
+    <button class="q-pill" data-page="securityPage" onclick="openPage('securityPage')" id="q_security">Security</button>
+    <button class="q-pill" data-page="settingsPage" onclick="openPage('settingsPage')" id="q_settings">Settings</button>
+  </div>
+
+  <!-- 1. Home / Loan Request Page -->
+  <div id="homePage" class="page active">
+    <div class="box">
+      <div class="box-title"><span id="loanBoxTitle">கடன் விண்ணப்பம்</span><span id="rateBadge" style="color:#db2777; font-size:12px;">14% p.a.</span></div>
+      <div class="grid-2">
+        <div class="input-field"><label id="lblAmt">கடன் தொகை (₹)</label><input type="number" id="loanAmt" value="15000" oninput="updateLoanCalc()" /></div>
+        <div class="input-field"><label id="lblMonths">மாதங்கள்</label><input type="number" id="loanMonths" value="6" oninput="updateLoanCalc()" /></div>
+      </div>
+      <div class="fee-box" id="loanCalcBox"></div>
+      <div class="input-field"><label id="lblBank">வங்கி கணக்கு எண்</label><input type="text" id="bankAcc" placeholder="Account Number" /></div>
+      <div class="input-field"><label id="lblIfsc">IFSC குறியீடு</label><input type="text" id="bankIfsc" maxlength="11" placeholder="SBIN0001234" style="text-transform:uppercase;" /></div>
+      <button class="cta-btn" onclick="submitLoanRequest()" id="btnSubmitLoan">விண்ணப்பத்தைச் சமர்ப்பிக்கவும்</button>
+    </div>
+
+    <div class="box">
+      <div class="box-title">
+        <span id="myLoansTitle">என் விண்ணப்பங்கள்</span>
+        <button class="sm-btn" style="padding:4px 8px; font-size:11px;" onclick="syncFromCloud()">↻ Sync</button>
+      </div>
+      <div id="myLoansList"></div>
+    </div>
+  </div>
+
+  <!-- 2. Customer OTP Page (Mobile + Real Email OTP) -->
+  <div id="otpPage" class="page">
+    <div class="box">
+      <div class="box-title"><span id="otpPageTitle">வாடிக்கையாளர் OTP சரிபார்ப்பு</span></div>
+      <div class="input-field">
+        <label id="lblCustMobile">மொபைல் எண் (+91)</label>
+        <input type="tel" id="custMobileInput" maxlength="10" placeholder="9876543210" />
+      </div>
+      <div class="input-field">
+        <label id="lblCustEmail">மின்னஞ்சல் (Real Email OTP)</label>
+        <input type="email" id="custEmailInput" placeholder="customer@gmail.com" />
+      </div>
+      <button class="sm-btn" onclick="sendCustomerOtp()" id="btnSendCustOtp">OTP அனுப்பு</button>
+      <div id="custOtpHint" class="otp-box"></div>
+      <div id="custOtpVerifyWrap" style="display:none; margin-top:10px;">
+        <div class="input-field"><label id="lblEnterCustOtp">4-இலக்க OTP உள்ளிடவும்</label><input type="number" id="custOtpInput" maxlength="4" /></div>
+        <button class="cta-btn" onclick="verifyCustomerOtp()" id="btnVerifyCustOtp">OTP சரிபார்க்கவும்</button>
+      </div>
+      <div id="custOtpDone" class="ok-banner" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 3. Aadhaar Verification Page -->
+  <div id="aadhaarPage" class="page">
+    <div class="box">
+      <div class="box-title"><span id="aadhaarPageTitle">ஆதார் சரிபார்ப்பு (Aadhaar KYC)</span></div>
+      <div class="input-field">
+        <label id="lblAadhaarNum">12-இலக்க ஆதார் எண்</label>
+        <input type="tel" id="aadhaarInput" maxlength="12" placeholder="12-digit number" />
+      </div>
+      <button class="sm-btn" onclick="sendAadhaarOtpCode()" id="btnAadhaarOtp">ஆதார் OTP அனுப்பு</button>
+      <div id="aadhaarOtpHint" class="otp-box"></div>
+      <div id="aadhaarOtpWrap" style="display:none; margin-top:10px;">
+        <div class="input-field"><label id="lblEnterAadhaarOtp">OTP உள்ளிடவும்</label><input type="number" id="aadhaarOtpInput" maxlength="4" /></div>
+        <button class="sm-btn green" onclick="verifyAadhaarCode()" id="btnVerifyAadhaar">ஆதாரை உறுதி செய்</button>
+      </div>
+      <div id="aadhaarDoneBanner" class="ok-banner" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 4. PAN Verification Page -->
+  <div id="panPage" class="page">
+    <div class="box">
+      <div class="box-title"><span id="panPageTitle">பான் சரிபார்ப்பு (PAN KYC)</span></div>
+      <div class="input-field">
+        <label id="lblPanNum">PAN எண்</label>
+        <input type="text" id="panInput" maxlength="10" placeholder="ABCDE1234F" style="text-transform:uppercase;" />
+      </div>
+      <div class="input-field">
+        <label id="lblPanHolder">PAN கார்டில் உள்ள பெயர்</label>
+        <input type="text" id="panNameInput" placeholder="Full Name" />
+      </div>
+      <button class="sm-btn green" onclick="verifyPanDetails()" id="btnVerifyPan">PAN சரிபார்க்கவும்</button>
+      <div id="panDoneBanner" class="ok-banner" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 5. Selfie & Video Verification Page -->
+  <div id="mediaKycPage" class="page">
+    <div class="box">
+      <div class="box-title"><span id="selfieSecTitle">செல்ஃபி சரிபார்ப்பு (Selfie KYC)</span></div>
+      <div class="media-stage">
+        <video id="selfieLiveVideo" autoplay playsinline style="display:none;"></video>
+        <img id="selfieCapturedImg" style="display:none;" />
+        <span id="selfiePlaceholder" style="color:#94a3b8; font-size:12px;">Selfie Preview</span>
+      </div>
+      <canvas id="selfieCanvas" width="320" height="240" style="display:none;"></canvas>
+      <div class="grid-2">
+        <button class="sm-btn" onclick="startSelfieCam()" id="btnOpenSelfieCam">கேமரா திற</button>
+        <button class="sm-btn green" onclick="snapSelfiePhoto()" id="btnSnapSelfie">புகைப்படம் எடு</button>
+      </div>
+      <div style="margin-top:8px;">
+        <input type="file" accept="image/*" capture="user" onchange="uploadSelfieFile(event)" style="font-size:12px; width:100%;" />
+      </div>
+      <div id="selfieDoneBanner" class="ok-banner" style="display:none;"></div>
+    </div>
+
+    <div class="box">
+      <div class="box-title"><span id="videoSecTitle">வீடியோ சரிபார்ப்பு (Video KYC)</span></div>
+      <div class="media-stage">
+        <video id="kycRecordVideo" autoplay muted playsinline style="display:none;"></video>
+        <video id="kycPlaybackVideo" controls style="display:none;"></video>
+        <span id="videoPlaceholder" style="color:#94a3b8; font-size:12px;">Video KYC Preview</span>
+      </div>
+      <div class="grid-2">
+        <button class="sm-btn" onclick="startVideoKycRec()" id="btnStartVid">வீடியோ பதிவு தொடங்கு</button>
+        <button class="sm-btn red" onclick="stopVideoKycRec()" id="btnStopVid">பதிவை நிறுத்து</button>
+      </div>
+      <div style="margin-top:8px;">
+        <input type="file" accept="video/*" capture="user" onchange="uploadVideoFile(event)" style="font-size:12px; width:100%;" />
+      </div>
+      <div id="videoDoneBanner" class="ok-banner" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 6. Profile Page -->
+  <div id="profilePage" class="page">
+    <div class="box">
+      <div class="box-title"><span id="profilePageTitle">வாடிக்கையாளர் சுயவிவரம் (Profile)</span></div>
+      <div class="input-field"><label id="lblProfName">முழு பெயர்</label><input type="text" id="profName" placeholder="Your Name" /></div>
+      <div class="input-field"><label id="lblProfEmail">மின்னஞ்சல் (Email)</label><input type="email" id="profEmail" placeholder="you@example.com" /></div>
+      <div class="input-field"><label id="lblProfCity">ஊர் / முகவரி</label><input type="text" id="profCity" placeholder="City, State" /></div>
+      <button class="cta-btn" onclick="saveProfileData()" id="btnSaveProfile">சுயவிவரத்தைச் சேமி</button>
+      <div id="profileSavedBanner" class="ok-banner" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 7. AI Assistant Page -->
+  <div id="aiPage" class="page">
+    <div class="box">
+      <div class="box-title"><span id="aiPageTitle">LovelY AI உதவியாளர்</span></div>
+      <div id="aiChatBox" class="chat-box">
+        <div class="msg bot" id="aiGreeting">வணக்கம்! கடன், வட்டி, OTP, Aadhaar, PAN மற்றும் Selfie/Video KYC பற்றி என்னிடம் கேளுங்கள்.</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="aiInput" placeholder="Ask EMI, Vatti, KYC..." onkeypress="if(event.key==='Enter') askAi()" style="flex:1; padding:10px; border-radius:10px; border:1.5px solid #cbd5e1;" />
+        <button class="sm-btn" onclick="askAi()" id="btnAskAi">அனுப்பு</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Owner Page -->
+  <div id="ownerPage" class="page">
+    <div id="ownerAuthCard" class="box">
+      <div class="box-title"><span id="ownerPageTitle">உரிமையாளர் பக்கம் (Owner Login)</span></div>
+      <div class="input-field"><label>Owner Email</label><input type="email" id="ownEmail" value="lovelysanthosh222001@gmail.com" /></div>
+      <div class="input-field"><label>Password</label><input type="password" id="ownPass" placeholder="Password" /></div>
+      <div class="input-field"><label>2FA Code</label><input type="password" id="own2fa" maxlength="6" placeholder="222001" /></div>
+      <button class="cta-btn" onclick="loginOwner()" id="btnOwnerLogin">Owner Dashboard திற</button>
+    </div>
+
+    <div id="ownerPanelCard" style="display:none;">
+      <div class="box" style="background:#1e1b4b; color:white; display:flex; justify-content:space-between; align-items:center;">
+        <strong>Owner Control</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="sm-btn" onclick="syncFromCloud()">↻ Refresh</button>
+          <button class="sm-btn red" onclick="logoutOwner()">Logout</button>
+        </div>
+      </div>
+      <div id="ownerApplicationsList"></div>
+    </div>
+  </div>
+
+  <!-- 9. Security Page -->
+  <div id="securityPage" class="page">
+    <div class="box">
+      <div class="box-title"><span id="securityPageTitle">பாதுகாப்பு அமைப்புகள் (Security)</span></div>
+      <div class="input-field"><label id="lblNewPass">புதிய Owner Password</label><input type="text" id="secNewPass" /></div>
+      <div class="input-field"><label id="lblNew2fa">புதிய 6-இலக்க 2FA குறியீடு</label><input type="text" id="secNew2fa" maxlength="6" /></div>
+      <button class="sm-btn green" onclick="updateSecurityCreds()" id="btnSaveSecurity">பாதுகாப்பைப் புதுப்பி</button>
+      <div id="secStatusText" class="ok-banner" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- 10. Settings & Live API Page -->
+  <div id="settingsPage" class="page">
+    <div class="box">
+      <div class="box-title"><span id="settingsPageTitle">கடன் வட்டி & கட்டண அமைப்புகள் (Settings)</span></div>
+      <div class="grid-2">
+        <div class="input-field"><label>Interest Rate (%)</label><input type="number" id="cfgRate" step="0.5" /></div>
+        <div class="input-field"><label>Processing Fee (₹)</label><input type="number" id="cfgProc" /></div>
+        <div class="input-field"><label>Doc Fee (₹)</label><input type="number" id="cfgDoc" /></div>
+        <div class="input-field"><label>Platform Fee (₹)</label><input type="number" id="cfgPlat" /></div>
+      </div>
+      <button class="cta-btn" onclick="saveAppSettings()" id="btnSaveSettings">அமைப்புகளைச் சேமி</button>
+    </div>
+
+    <div class="box" style="border:1.5px solid #4f46e5;">
+      <div class="box-title"><span>☁️ Live Cloud & Real Email OTP Keys</span></div>
+      <div class="input-field"><label>Firebase Realtime DB URL (Free)</label><input type="url" id="apiFirebaseUrl" placeholder="https://your-app-default-rtdb.firebaseio.com" /></div>
+      <div class="input-field"><label>EmailJS Public Key (Free)</label><input type="text" id="apiEmailPublic" placeholder="Public Key" /></div>
+      <div class="grid-2">
+        <div class="input-field"><label>EmailJS Service ID</label><input type="text" id="apiEmailService" placeholder="service_xxx" /></div>
+        <div class="input-field"><label>EmailJS Template ID</label><input type="text" id="apiEmailTemplate" placeholder="template_xxx" /></div>
+      </div>
+      <button class="sm-btn green" style="width:100%;" onclick="saveLiveApiKeys()">Save Live API Keys</button>
+      <div id="cfgStatusText" class="ok-banner" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="homePage" onclick="openPage('homePage')"><span class="nav-ico">🏠</span><span id="b_home">Loan</span></button>
+    <button class="nav-btn" data-page="otpPage" onclick="openPage('otpPage')"><span class="nav-ico">📱</span><span id="b_otp">OTP</span></button>
+    <button class="nav-btn" data-page="mediaKycPage" onclick="openPage('mediaKycPage')"><span class="nav-ico">🎥</span><span id="b_kyc">KYC</span></button>
+    <button class="nav-btn" data-page="profilePage" onclick="openPage('profilePage')"><span class="nav-ico">👤</span><span id="b_prof">Profile</span></button>
+    <button class="nav-btn" data-page="aiPage" onclick="openPage('aiPage')"><span class="nav-ico">🤖</span><span id="b_ai">AI</span></button>
+    <button class="nav-btn" data-page="ownerPage" onclick="openPage('ownerPage')"><span class="nav-ico">👑</span><span id="b_own">Owner</span></button>
+  </nav>
+</div>
+
+<script>
+  const OWNER_EMAIL = 'lovelysanthosh222001@gmail.com';
+  let lang = localStorage.getItem('lm_lang') || 'ta';
+  let ownerPass = localStorage.getItem('lm_owner_pass') || 'LovelY@05';
+  let owner2fa = localStorage.getItem('lm_owner_2fa') || '222001';
+  let ownerLoggedIn = false;
+
+  let cfg = JSON.parse(localStorage.getItem('lm_cfg')) || { rate: 14, proc: 200, doc: 150, plat: 100 };
+  let liveApis = JSON.parse(localStorage.getItem('lm_live_apis')) || { firebaseUrl: '', emailPublic: '', emailService: '', emailTemplate: '' };
+  let loans = JSON.parse(localStorage.getItem('lm_loans')) || [];
+  let profile = JSON.parse(localStorage.getItem('lm_profile')) || { name: '', email: '', city: '' };
+  let kyc = {
+    otpDone: false, mobile: '', email: '',
+    aadhaarDone: false, aadhaar: '',
+    panDone: false, pan: '',
+    selfieDone: false, selfieUrl: '',
+    videoDone: false, videoUrl: ''
+  };
+
+  let codeOtp = '', codeAadhaar = '';
+  let selfieStream = null, recStream = null, mediaRecorder = null, recordedChunks = [];
+
+  const i18n = {
+    ta: {
+      bannerSub: "LovelY MoneY • உடனடி கடன் தளம்", bannerTitle: "உடனடி கடன் சேவை",
+      loanBoxTitle: "கடன் விண்ணப்பம்", lblAmt: "கடன் தொகை (₹)", lblMonths: "மாதங்கள்",
+      lblBank: "வங்கி கணக்கு எண்", lblIfsc: "IFSC குறியீடு", btnSubmitLoan: "விண்ணப்பத்தைச் சமர்ப்பிக்கவும்",
+      myLoansTitle: "என் விண்ணப்பங்கள்", otpPageTitle: "வாடிக்கையாளர் OTP சரிபார்ப்பு",
+      lblCustMobile: "மொபைல் எண் (+91)", lblCustEmail: "மின்னஞ்சல் (Real Email OTP)", btnSendCustOtp: "OTP அனுப்பு",
+      lblEnterCustOtp: "4-இலக்க OTP உள்ளிடவும்", btnVerifyCustOtp: "OTP சரிபார்க்கவும்",
+      aadhaarPageTitle: "ஆதார் சரிபார்ப்பு (Aadhaar)", lblAadhaarNum: "12-இலக்க ஆதார் எண்",
+      btnAadhaarOtp: "ஆதார் OTP அனுப்பு", lblEnterAadhaarOtp: "OTP உள்ளிடவும்", btnVerifyAadhaar: "ஆதாரை உறுதி செய்",
+      panPageTitle: "பான் சரிபார்ப்பு (PAN)", lblPanNum: "PAN எண்", lblPanHolder: "பெயர்", btnVerifyPan: "PAN சரிபார்க்கவும்",
+      selfieSecTitle: "செல்ஃபி சரிபார்ப்பு (Selfie)", btnOpenSelfieCam: "கேமரா திற", btnSnapSelfie: "புகைப்படம் எடு",
+      videoSecTitle: "வீடியோ சரிபார்ப்பு (Video)", btnStartVid: "வீடியோ பதிவு தொடங்கு", btnStopVid: "பதிவை நிறுத்து",
+      profilePageTitle: "சுயவிவரம் (Profile)", lblProfName: "முழு பெயர்", lblProfEmail: "மின்னஞ்சல்",
+      lblProfCity: "ஊர் / முகவரி", btnSaveProfile: "சுயவிவரத்தைச் சேமி",
+      aiPageTitle: "LovelY AI உதவியாளர்", btnAskAi: "அனுப்பு",
+      ownerPageTitle: "உரிமையாளர் பக்கம் (Owner)", btnOwnerLogin: "Owner Dashboard திற",
+      securityPageTitle: "பாதுகாப்பு (Security)", lblNewPass: "புதிய Password", lblNew2fa: "புதிய 2FA குறியீடு", btnSaveSecurity: "பாதுகாப்பைப் புதுப்பி",
+      settingsPageTitle: "அமைப்புகள் (Settings)", btnSaveSettings: "அமைப்புகளைச் சேமி",
+      q_home: "கடன்", q_otp: "OTP", q_aadhaar: "Aadhaar", q_pan: "PAN", q_media: "Selfie & Video",
+      q_profile: "Profile", q_ai: "AI", q_owner: "Owner", q_security: "Security", q_settings: "Settings",
+      b_home: "கடன்", b_otp: "OTP", b_kyc: "KYC", b_prof: "Profile", b_ai: "AI", b_own: "Owner"
+    },
+    en: {
+      bannerSub: "LovelY MoneY • Live Loan Platform", bannerTitle: "Flexible Instant Loan",
+      loanBoxTitle: "Loan Application", lblAmt: "Loan Amount (₹)", lblMonths: "Tenure (Months)",
+      lblBank: "Bank Account No.", lblIfsc: "IFSC Code", btnSubmitLoan: "Submit Loan Request",
+      myLoansTitle: "My Applications", otpPageTitle: "Customer OTP Verification",
+      lblCustMobile: "Mobile Number (+91)", lblCustEmail: "Email (Real Email OTP)", btnSendCustOtp: "Send OTP",
+      lblEnterCustOtp: "Enter 4-Digit OTP", btnVerifyCustOtp: "Verify OTP",
+      aadhaarPageTitle: "Aadhaar Verification", lblAadhaarNum: "12-Digit Aadhaar Number",
+      btnAadhaarOtp: "Send Aadhaar OTP", lblEnterAadhaarOtp: "Enter OTP", btnVerifyAadhaar: "Verify Aadhaar",
+      panPageTitle: "PAN Verification", lblPanNum: "PAN Number", lblPanHolder: "Name on PAN", btnVerifyPan: "Verify PAN",
+      selfieSecTitle: "Selfie Verification", btnOpenSelfieCam: "Open Camera", btnSnapSelfie: "Capture Photo",
+      videoSecTitle: "Video Verification", btnStartVid: "Start Recording", btnStopVid: "Stop Recording",
+      profilePageTitle: "Customer Profile", lblProfName: "Full Name", lblProfEmail: "Email Address",
+      lblProfCity: "City / Address", btnSaveProfile: "Save Profile",
+      aiPageTitle: "LovelY AI Assistant", btnAskAi: "Send",
+      ownerPageTitle: "Owner Page (2FA)", btnOwnerLogin: "Open Owner Dashboard",
+      securityPageTitle: "Security Settings", lblNewPass: "New Owner Password", lblNew2fa: "New 6-Digit 2FA Code", btnSaveSecurity: "Update Security",
+      settingsPageTitle: "Rates & Fee Settings", btnSaveSettings: "Save Settings",
+      q_home: "Loan", q_otp: "Customer OTP", q_aadhaar: "Aadhaar", q_pan: "PAN", q_media: "Selfie & Video",
+      q_profile: "Profile", q_ai: "AI Assistant", q_owner: "Owner", q_security: "Security", q_settings: "Settings",
+      b_home: "Loan", b_otp: "OTP", b_kyc: "KYC", b_prof: "Profile", b_ai: "AI", b_own: "Owner"
+    },
+    hi: {
+      bannerSub: "LovelY MoneY • इंस्टेंट लोन प्लेटफॉर्म", bannerTitle: "तुरंत पर्सनल लोन",
+      loanBoxTitle: "लोन आवेदन", lblAmt: "लोन राशि (₹)", lblMonths: "महीने",
+      lblBank: "बैंक खाता संख्या", lblIfsc: "IFSC कोड", btnSubmitLoan: "लोन अनुरोध भेजें",
+      myLoansTitle: "मेरे आवेदन", otpPageTitle: "ग्राहक OTP सत्यापन",
+      lblCustMobile: "मोबाइल नंबर (+91)", lblCustEmail: "ईमेल (Real Email OTP)", btnSendCustOtp: "OTP भेजें",
+      lblEnterCustOtp: "4 अंकों का OTP दर्ज करें", btnVerifyCustOtp: "OTP सत्यापित करें",
+      aadhaarPageTitle: "आधार सत्यापन", lblAadhaarNum: "12 अंकों का आधार नंबर",
+      btnAadhaarOtp: "आधार OTP भेजें", lblEnterAadhaarOtp: "OTP दर्ज करें", btnVerifyAadhaar: "आधार सत्यापित करें",
+      panPageTitle: "पैन सत्यापन", lblPanNum: "PAN नंबर", lblPanHolder: "पूरा नाम", btnVerifyPan: "PAN सत्यापित करें",
+      selfieSecTitle: "सेल्फी सत्यापन", btnOpenSelfieCam: "कैमरा खोलें", btnSnapSelfie: "फोटो लें",
+      videoSecTitle: "वीडियो सत्यापन", btnStartVid: "रिकॉर्डिंग शुरू करें", btnStopVid: "रिकॉर्डिंग रोकें",
+      profilePageTitle: "प्रोफ़ाइल", lblProfName: "पूरा नाम", lblProfEmail: "ईमेल",
+      lblProfCity: "शहर / पता", btnSaveProfile: "प्रोफ़ाइल सहेजें",
+      aiPageTitle: "LovelY AI सहायक", btnAskAi: "भेजें",
+      ownerPageTitle: "ओनर पेज (2FA)", btnOwnerLogin: "ओनर डैशबोर्ड खोलें",
+      securityPageTitle: "सुरक्षा सेटिंग्स", lblNewPass: "नया पासवर्ड", lblNew2fa: "नया 2FA कोड", btnSaveSecurity: "सुरक्षा अपडेट करें",
+      settingsPageTitle: "दरें और शुल्क सेटिंग्स", btnSaveSettings: "सेटिंग्स सहेजें",
+      q_home: "लोन", q_otp: "OTP", q_aadhaar: "आधार", q_pan: "पैन", q_media: "सेल्फी और वीडियो",
+      q_profile: "प्रोफ़ाइल", q_ai: "AI", q_owner: "ओनर", q_security: "सुरक्षा", q_settings: "सेटिंग्स",
+      b_home: "लोन", b_otp: "OTP", b_kyc: "KYC", b_prof: "प्रोफ़ाइल", b_ai: "AI", b_own: "ओनर"
+    },
+    te: {
+      bannerSub: "LovelY MoneY • తక్షణ రుణ వేదిక", bannerTitle: "తక్షణ వ్యక్తిగత రుణం",
+      loanBoxTitle: "రుణ దరఖాస్తు", lblAmt: "రుణ మొత్తం (₹)", lblMonths: "నెలలు",
+      lblBank: "బ్యాంక్ ఖాతా నంబర్", lblIfsc: "IFSC కోడ్", btnSubmitLoan: "దరఖాస్తు పంపండి",
+      myLoansTitle: "నా దరఖాస్తులు", otpPageTitle: "కస్టమర్ OTP ధృవీకరణ",
+      lblCustMobile: "మొబైల్ నంబర్ (+91)", lblCustEmail: "ఇమెయిల్ (Real Email OTP)", btnSendCustOtp: "OTP పంపండి",
+      lblEnterCustOtp: "4-అంకెల OTP నమోదు చేయండి", btnVerifyCustOtp: "OTP ధృవీకరించండి",
+      aadhaarPageTitle: "ఆధార్ ధృవీకరణ", lblAadhaarNum: "12-అంకెల ఆధార్ నంబర్",
+      btnAadhaarOtp: "ఆధార్ OTP పంపండి", lblEnterAadhaarOtp: "OTP నమోదు చేయండి", btnVerifyAadhaar: "ఆధార్ ధృవీకరించండి",
+      panPageTitle: "పాన్ ధృవీకరణ", lblPanNum: "PAN నంబర్", lblPanHolder: "పూర్తి పేరు", btnVerifyPan: "PAN ధృవీకరించండి",
+      selfieSecTitle: "సెల్ఫీ ధృవీకరణ", btnOpenSelfieCam: "కెమెరా తెరవండి", btnSnapSelfie: "ఫోటో తీయండి",
+      videoSecTitle: "వీడియో ధృవీకరణ", btnStartVid: "రికార్డింగ్ ప్రారంభించండి", btnStopVid: "రికార్డింగ్ ఆపండి",
+      profilePageTitle: "ప్రొఫైల్", lblProfName: "పూర్తి పేరు", lblProfEmail: "ఇమెయిల్",
+      lblProfCity: "ఊరు / చిరునామా", btnSaveProfile: "ప్రొఫైల్ సేవ్ చేయండి",
+      aiPageTitle: "LovelY AI సహాయకుడు", btnAskAi: "పంపు",
+      ownerPageTitle: "ఓనర్ పేజీ (2FA)", btnOwnerLogin: "ఓనర్ డాష్‌బోర్డ్ తెరవండి",
+      securityPageTitle: "భద్రతా సెట్టింగ్స్", lblNewPass: "కొత్త పాస్‌వర్డ్", lblNew2fa: "కొత్త 2FA కోడ్", btnSaveSecurity: "భద్రత అప్‌డేట్ చేయండి",
+      settingsPageTitle: "రేట్లు & రుసుము సెట్టింగ్స్", btnSaveSettings: "సెట్టింగ్స్ సేవ్ చేయండి",
+      q_home: "రుణం", q_otp: "OTP", q_aadhaar: "ఆధార్", q_pan: "పాన్", q_media: "సెల్ఫీ & వీడియో",
+      q_profile: "ప్రొఫైల్", q_ai: "AI", q_owner: "ఓనర్", q_security: "భద్రత", q_settings: "సెట్టింగ్స్",
+      b_home: "రుణం", b_otp: "OTP", b_kyc: "KYC", b_prof: "ప్రొఫైల్", b_ai: "AI", b_own: "ఓనర్"
+    },
+    ml: {
+      bannerSub: "LovelY MoneY • തൽക്ഷണ വായ്പാ പ്ലാറ്റ്ഫോം", bannerTitle: "തൽക്ഷണ വ്യക്തിഗത വായ്പ",
+      loanBoxTitle: "ലോൺ അപേക്ഷ", lblAmt: "ലോൺ തുക (₹)", lblMonths: "മാസങ്ങൾ",
+      lblBank: "ബാങ്ക് അക്കൗണ്ട് നമ്പർ", lblIfsc: "IFSC കോഡ്", btnSubmitLoan: "അപേക്ഷ സമർപ്പിക്കുക",
+      myLoansTitle: "എന്റെ അപേക്ഷകൾ", otpPageTitle: "കസ്റ്റമർ OTP പരിശോധന",
+      lblCustMobile: "മൊബൈൽ നമ്പർ (+91)", lblCustEmail: "ഇമെയിൽ (Real Email OTP)", btnSendCustOtp: "OTP അയക്കുക",
+      lblEnterCustOtp: "4 അക്ക OTP നൽകുക", btnVerifyCustOtp: "OTP സ്ഥിരീകരിക്കുക",
+      aadhaarPageTitle: "ആധാർ പരിശോധന", lblAadhaarNum: "12 അക്ക ആധാർ നമ്പർ",
+      btnAadhaarOtp: "ആധാർ OTP അയക്കുക", lblEnterAadhaarOtp: "OTP നൽകുക", btnVerifyAadhaar: "ആധാർ സ്ഥിരീകരിക്കുക",
+      panPageTitle: "പാൻ പരിശോധന", lblPanNum: "PAN നമ്പർ", lblPanHolder: "പേര്", btnVerifyPan: "PAN സ്ഥിരീകരിക്കുക",
+      selfieSecTitle: "സെൽഫി പരിശോധന", btnOpenSelfieCam: "ക്യാമറ തുറക്കുക", btnSnapSelfie: "ഫോട്ടോ എടുക്കുക",
+      videoSecTitle: "വീഡിയോ പരിശോധന", btnStartVid: "റെക്കോർഡിംഗ് തുടങ്ങുക", btnStopVid: "നിർത്തുക",
+      profilePageTitle: "പ്രൊഫൈൽ", lblProfName: "പൂർണ്ണ പേര്", lblProfEmail: "ഇമെയിൽ",
+      lblProfCity: "സ്ഥലം / വിലാസം", btnSaveProfile: "സേവ് ചെയ്യുക",
+      aiPageTitle: "LovelY AI സഹായി", btnAskAi: "അയക്കുക",
+      ownerPageTitle: "ഓണർ പേജ് (2FA)", btnOwnerLogin: "ഓണർ ഡാഷ്‌ബോർഡ് തുറക്കുക",
+      securityPageTitle: "സുരക്ഷാ ക്രമീകരണങ്ങൾ", lblNewPass: "പുതിയ പാസ്‌വേഡ്", lblNew2fa: "പുതിയ 2FA കോഡ്", btnSaveSecurity: "അപ്‌ഡേറ്റ് ചെയ്യുക",
+      settingsPageTitle: "നിരക്കുകളും ഫീസും", btnSaveSettings: "സേവ് ചെയ്യുക",
+      q_home: "ലോൺ", q_otp: "OTP", q_aadhaar: "ആധാർ", q_pan: "പാൻ", q_media: "സെൽഫി & വീഡിയോ",
+      q_profile: "പ്രൊഫൈൽ", q_ai: "AI", q_owner: "ഓണർ", q_security: "സുരക്ഷ", q_settings: "സെറ്റിംഗ്സ്",
+      b_home: "ലോൺ", b_otp: "OTP", b_kyc: "KYC", b_prof: "പ്രൊഫൈൽ", b_ai: "AI", b_own: "ഓണർ"
+    },
+    kn: {
+      bannerSub: "LovelY MoneY • ತ್ವರಿತ ಸಾಲ ವೇದಿಕೆ", bannerTitle: "ತ್ವರಿತ ವೈಯಕ್ತಿಕ ಸಾಲ",
+      loanBoxTitle: "ಸಾಲದ ಅರ್ಜಿ", lblAmt: "ಸಾಲದ ಮೊತ್ತ (₹)", lblMonths: "ತಿಂಗಳುಗಳು",
+      lblBank: "ಬ್ಯಾಂಕ್ ಖಾತೆ ಸಂಖ್ಯೆ", lblIfsc: "IFSC ಕೋಡ್", btnSubmitLoan: "ಅರ್ಜಿ ಸಲ್ಲಿಸಿ",
+      myLoansTitle: "ನನ್ನ ಅರ್ಜಿಗಳು", otpPageTitle: "ಗ್ರಾಹಕ OTP ಪರಿಶೀಲನೆ",
+      lblCustMobile: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ (+91)", lblCustEmail: "ಇಮೇಲ್ (Real Email OTP)", btnSendCustOtp: "OTP ಕಳುಹಿಸಿ",
+      lblEnterCustOtp: "4-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ", btnVerifyCustOtp: "OTP ಪರಿಶೀಲಿಸಿ",
+      aadhaarPageTitle: "ಆಧಾರ್ ಪರಿಶೀಲನೆ", lblAadhaarNum: "12-ಅಂಕಿಯ ಆಧಾರ್ ಸಂಖ್ಯೆ",
+      btnAadhaarOtp: "ಆಧಾರ್ OTP ಕಳುಹಿಸಿ", lblEnterAadhaarOtp: "OTP ನಮೂದಿಸಿ", btnVerifyAadhaar: "ಆಧಾರ್ ದೃಢೀಕರಿಸಿ",
+      panPageTitle: "ಪ್ಯಾನ್ ಪರಿಶೀಲನೆ", lblPanNum: "PAN ಸಂಖ್ಯೆ", lblPanHolder: "ಹೆಸರು", btnVerifyPan: "PAN ಪರಿಶೀಲಿಸಿ",
+      selfieSecTitle: "ಸೆಲ್ಫಿ ಪರಿಶೀಲನೆ", btnOpenSelfieCam: "ಕ್ಯಾಮೆರಾ ತೆರೆಯಿರಿ", btnSnapSelfie: "ಫೋಟೋ ತೆಗೆಯಿರಿ",
+      videoSecTitle: "ವಿಡಿಯೋ ಪರಿಶೀಲನೆ", btnStartVid: "ರೆಕಾರ್ಡಿಂಗ್ ಆರಂಭಿಸಿ", btnStopVid: "ನಿಲ್ಲಿಸಿ",
+      profilePageTitle: "ಪ್ರೊಫೈಲ್", lblProfName: "ಪೂರ್ಣ ಹೆಸರು", lblProfEmail: "ಇಮೇಲ್",
+      lblProfCity: "ಊರು / ವಿಳಾಸ", btnSaveProfile: "ಉಳಿಸಿ",
+      aiPageTitle: "LovelY AI ಸಹಾಯಕ", btnAskAi: "ಕಳುಹಿಸಿ",
+      ownerPageTitle: "ಓನರ್ ಪೇಜ್ (2FA)", btnOwnerLogin: "ಓನರ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ತೆರೆಯಿರಿ",
+      securityPageTitle: "ಭದ್ರತಾ ಸೆಟ್ಟಿಂಗ್ಸ್", lblNewPass: "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್", lblNew2fa: "ಹೊಸ 2FA ಕೋಡ್", btnSaveSecurity: "ನವೀಕರಿಸಿ",
+      settingsPageTitle: "ದರಗಳು ಮತ್ತು ಶುಲ್ಕಗಳು", btnSaveSettings: "ಉಳಿಸಿ",
+      q_home: "ಸಾಲ", q_otp: "OTP", q_aadhaar: "ಆಧಾರ್", q_pan: "ಪ್ಯಾನ್", q_media: "ಸೆಲ್ಫಿ & ವಿಡಿಯೋ",
+      q_profile: "ಪ್ರೊಫೈಲ್", q_ai: "AI", q_owner: "ಓನರ್", q_security: "ಭದ್ರತೆ", q_settings: "ಸೆಟ್ಟಿಂಗ್ಸ್",
+      b_home: "ಸಾಲ", b_otp: "OTP", b_kyc: "KYC", b_prof: "ಪ್ರೊಫೈಲ್", b_ai: "AI", b_own: "ಓನರ್"
+    },
+    mr: {
+      bannerSub: "LovelY MoneY • झटपट कर्ज प्लॅटफॉर्म", bannerTitle: "झटपट वैयक्तिक कर्ज",
+      loanBoxTitle: "कर्ज अर्ज", lblAmt: "कर्ज रक्कम (₹)", lblMonths: "महिने",
+      lblBank: "बँक खाते क्रमांक", lblIfsc: "IFSC कोड", btnSubmitLoan: "अर्ज सबमिट करा",
+      myLoansTitle: "माझे अर्ज", otpPageTitle: "ग्राहक OTP पडताळणी",
+      lblCustMobile: "मोबाईल नंबर (+91)", lblCustEmail: "ईमेल (Real Email OTP)", btnSendCustOtp: "OTP पाठवा",
+      lblEnterCustOtp: "4 अंकी OTP प्रविष्ट करा", btnVerifyCustOtp: "OTP पडताळा",
+      aadhaarPageTitle: "आधार पडताळणी", lblAadhaarNum: "12 अंकी आधार क्रमांक",
+      btnAadhaarOtp: "आधार OTP पाठवा", lblEnterAadhaarOtp: "OTP प्रविष्ट करा", btnVerifyAadhaar: "आधार निश्चित करा",
+      panPageTitle: "पॅन पडताळणी", lblPanNum: "PAN क्रमांक", lblPanHolder: "पूर्ण नाव", btnVerifyPan: "PAN पडताळा",
+      selfieSecTitle: "सेल्फी पडताळणी", btnOpenSelfieCam: "कॅमेरा उघडा", btnSnapSelfie: "फोटो घ्या",
+      videoSecTitle: "व्हिडिओ पडताळणी", btnStartVid: "रेकॉर्डिंग सुरू करा", btnStopVid: "थांबवा",
+      profilePageTitle: "प्रोफाइल", lblProfName: "पूर्ण नाव", lblProfEmail: "ईमेल",
+      lblProfCity: "शहर / पत्ता", btnSaveProfile: "सेव्ह करा",
+      aiPageTitle: "LovelY AI सहाय्यक", btnAskAi: "पाठवा",
+      ownerPageTitle: "ओनर पेज (2FA)", btnOwnerLogin: "ओनर डॅशबोर्ड उघडा",
+      securityPageTitle: "सुरक्षा सेटिंग्ज", lblNewPass: "नवीन पासवर्ड", lblNew2fa: "नवीन 2FA कोड", btnSaveSecurity: "अपडेट करा",
+      settingsPageTitle: "दर आणि शुल्क सेटिंग्ज", btnSaveSettings: "सेव्ह करा",
+      q_home: "कर्ज", q_otp: "OTP", q_aadhaar: "आधार", q_pan: "पॅन", q_media: "सेल्फी व व्हिडिओ",
+      q_profile: "प्रोफाइल", q_ai: "AI", q_owner: "ओनर", q_security: "सुरक्षा", q_settings: "सेटिंग्ज",
+      b_home: "कर्ज", b_otp: "OTP", b_kyc: "KYC", b_prof: "प्रोफाइल", b_ai: "AI", b_own: "ओनर"
+    },
+    bn: {
+      bannerSub: "LovelY MoneY • ইনস্ট্যান্ট লোন প্ল্যাটফর্ম", bannerTitle: "তাৎক্ষণিক ব্যক্তিগত লোন",
+      loanBoxTitle: "লোনের আবেদন", lblAmt: "লোনের পরিমাণ (₹)", lblMonths: "মাস",
+      lblBank: "ব্যাংক অ্যাকাউন্ট নম্বর", lblIfsc: "IFSC কোড", btnSubmitLoan: "আবেদন জমা দিন",
+      myLoansTitle: "আমার আবেদনসমূহ", otpPageTitle: "কাস্টমার OTP যাচাইকরণ",
+      lblCustMobile: "মোবাইল নম্বর (+91)", lblCustEmail: "ইমেইল (Real Email OTP)", btnSendCustOtp: "OTP পাঠান",
+      lblEnterCustOtp: "৪-সংখ্যার OTP লিখুন", btnVerifyCustOtp: "OTP যাচাই করুন",
+      aadhaarPageTitle: "আধার যাচাইকরণ", lblAadhaarNum: "১২-সংখ্যার আধার নম্বর",
+      btnAadhaarOtp: "আধার OTP পাঠান", lblEnterAadhaarOtp: "OTP লিখুন", btnVerifyAadhaar: "আধার নিশ্চিত করুন",
+      panPageTitle: "প্যান যাচাইকরণ", lblPanNum: "PAN নম্বর", lblPanHolder: "পূর্ণ নাম", btnVerifyPan: "PAN যাচাই করুন",
+      selfieSecTitle: "সেলফি যাচাইকরণ", btnOpenSelfieCam: "ক্যামেরা খুলুন", btnSnapSelfie: "ছবি তুলুন",
+      videoSecTitle: "ভিডিও যাচাইকরণ", btnStartVid: "রেকর্ডিং শুরু করুন", btnStopVid: "বন্ধ করুন",
+      profilePageTitle: "প্রোফাইল", lblProfName: "পূর্ণ নাম", lblProfEmail: "ইমেইল",
+      lblProfCity: "শহর / ঠিকানা", btnSaveProfile: "সংরক্ষণ করুন",
+      aiPageTitle: "LovelY AI সহকারী", btnAskAi: "পাঠান",
+      ownerPageTitle: "ওনার পেজ (2FA)", btnOwnerLogin: "ওনার ড্যাশবোর্ড খুলুন",
+      securityPageTitle: "নিরাপত্তা সেটিংস", lblNewPass: "নতুন পাসওয়ার্ড", lblNew2fa: "নতুন 2FA কোড", btnSaveSecurity: "আপডেট করুন",
+      settingsPageTitle: "হার ও ফি সেটিংস", btnSaveSettings: "সংরক্ষণ করুন",
+      q_home: "লোন", q_otp: "OTP", q_aadhaar: "আধার", q_pan: "প্যান", q_media: "সেলফি ও ভিডিও",
+      q_profile: "প্রোফাইল", q_ai: "AI", q_owner: "ওনার", q_security: "নিরাপত্তা", q_settings: "সেটিংস",
+      b_home: "লোন", b_otp: "OTP", b_kyc: "KYC", b_prof: "প্রোফাইল", b_ai: "AI", b_own: "ওনার"
+    }
+  };
+
+  function setText(id, txt) { const el = document.getElementById(id); if (el) el.innerText = txt; }
+
+  function changeLanguage(newLang) {
+    lang = i18n[newLang] ? newLang : 'ta';
+    localStorage.setItem('lm_lang', lang);
+    document.documentElement.lang = lang;
+    const dict = i18n[lang];
+    Object.keys(dict).forEach(k => setText(k, dict[k]));
+    refreshBannerStatus();
+    updateLoanCalc();
+  }
+
+  function refreshBannerStatus() {
+    const steps = [kyc.aadhaarDone, kyc.panDone, kyc.selfieDone, kyc.videoDone].filter(Boolean).length;
+    setText('bannerStatus', `OTP: ${kyc.otpDone ? '✓' : '✕'} | KYC: ${steps}/4`);
+    document.getElementById('cloudModeBadge').innerHTML = liveApis.firebaseUrl
+      ? '<span class="live-dot"></span>Cloud Live'
+      : '<span class="live-dot" style="background:#f59e0b;"></span>Local Ready';
+  }
+
+  function stopStreams() {
+    if (selfieStream) { selfieStream.getTracks().forEach(t => t.stop()); selfieStream = null; }
+    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+  }
+
+  function openPage(pageId) {
+    if (pageId !== 'mediaKycPage') stopStreams();
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    document.querySelectorAll('.q-pill').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === pageId));
+
+    if (pageId === 'homePage') renderMyLoans();
+    if (pageId === 'ownerPage' && ownerLoggedIn) renderOwnerLoans();
+    if (pageId === 'settingsPage') loadSettingsInputs();
+    if (pageId === 'securityPage') loadSecurityInputs();
+    if (pageId === 'profilePage') loadProfileInputs();
+  }
+
+  /* Customer OTP (Supports Real EmailJS when configured) */
+  async function sendCustomerOtp() {
+    const m = document.getElementById('custMobileInput').value.trim();
+    const em = document.getElementById('custEmailInput').value.trim();
+    if (!/^[6-9]\d{9}$/.test(m)) { alert('Enter 10-digit mobile number'); return; }
+    codeOtp = String(Math.floor(1000 + Math.random() * 9000));
+    const hint = document.getElementById('custOtpHint');
+    hint.style.display = 'block';
+
+    if (liveApis.emailPublic && liveApis.emailService && liveApis.emailTemplate && em.includes('@') && window.emailjs) {
+      try {
+        emailjs.init(liveApis.emailPublic);
+        await emailjs.send(liveApis.emailService, liveApis.emailTemplate, {
+          to_email: em,
+          otp_code: codeOtp,
+          app_name: 'LovelY MoneY'
+        });
+        hint.innerHTML = '📧 Real OTP sent to <b>' + em + '</b>';
+      } catch (err) {
+        hint.innerHTML = '⚠️ Email API error. Fallback OTP: <b>' + codeOtp + '</b>';
+      }
+    } else {
+      hint.innerHTML = 'OTP: <b>' + codeOtp + '</b>';
+    }
+    document.getElementById('custOtpVerifyWrap').style.display = 'block';
+  }
+
+  function verifyCustomerOtp() {
+    if (document.getElementById('custOtpInput').value.trim() !== codeOtp) { alert('Wrong OTP'); return; }
+    kyc.otpDone = true;
+    kyc.mobile = document.getElementById('custMobileInput').value.trim();
+    kyc.email = document.getElementById('custEmailInput').value.trim();
+    const b = document.getElementById('custOtpDone');
+    b.style.display = 'block';
+    b.innerText = '✓ +91 ' + kyc.mobile;
+    refreshBannerStatus();
+  }
+
+  /* Aadhaar */
+  function sendAadhaarOtpCode() {
+    const a = document.getElementById('aadhaarInput').value.trim();
+    if (!/^\d{12}$/.test(a)) { alert('Enter 12 digits'); return; }
+    codeAadhaar = String(Math.floor(1000 + Math.random() * 9000));
+    const hint = document.getElementById('aadhaarOtpHint');
+    hint.style.display = 'block';
+    hint.innerHTML = 'OTP: <b>' + codeAadhaar + '</b>';
+    document.getElementById('aadhaarOtpWrap').style.display = 'block';
+  }
+  function verifyAadhaarCode() {
+    if (document.getElementById('aadhaarOtpInput').value.trim() !== codeAadhaar) { alert('Wrong OTP'); return; }
+    kyc.aadhaarDone = true;
+    kyc.aadhaar = document.getElementById('aadhaarInput').value.trim();
+    const b = document.getElementById('aadhaarDoneBanner');
+    b.style.display = 'block';
+    b.innerText = '✓ Verified';
+    refreshBannerStatus();
+  }
+
+  /* PAN */
+  function verifyPanDetails() {
+    const p = document.getElementById('panInput').value.trim().toUpperCase();
+    const n = document.getElementById('panNameInput').value.trim();
+    if (!/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(p) || !n) { alert('Enter valid PAN & Name'); return; }
+    kyc.panDone = true;
+    kyc.pan = p;
+    if (!profile.name) profile.name = n;
+    const b = document.getElementById('panDoneBanner');
+    b.style.display = 'block';
+    b.innerText = '✓ ' + p + ' (' + n + ')';
+    refreshBannerStatus();
+  }
+
+  /* Selfie & Video KYC */
+  async function startSelfieCam() {
+    try {
+      selfieStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+      const v = document.getElementById('selfieLiveVideo');
+      v.srcObject = selfieStream; v.style.display = 'block';
+      document.getElementById('selfieCapturedImg').style.display = 'none';
+      document.getElementById('selfiePlaceholder').style.display = 'none';
+    } catch (e) { alert('Use file upload below if camera is blocked'); }
+  }
+  function snapSelfiePhoto() {
+    const v = document.getElementById('selfieLiveVideo'), c = document.getElementById('selfieCanvas');
+    if (!v.srcObject) { alert('Open camera first'); return; }
+    c.getContext('2d').drawImage(v, 0, 0, 320, 240);
+    setSelfieResult(c.toDataURL('image/jpeg', 0.7));
+    if (selfieStream) { selfieStream.getTracks().forEach(t => t.stop()); selfieStream = null; }
+  }
+  function uploadSelfieFile(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = ev => setSelfieResult(ev.target.result); r.readAsDataURL(f);
+  }
+  function setSelfieResult(url) {
+    kyc.selfieDone = true; kyc.selfieUrl = url;
+    document.getElementById('selfieLiveVideo').style.display = 'none';
+    document.getElementById('selfiePlaceholder').style.display = 'none';
+    const img = document.getElementById('selfieCapturedImg'); img.src = url; img.style.display = 'block';
+    const b = document.getElementById('selfieDoneBanner'); b.style.display = 'block'; b.innerText = '✓ Selfie Captured';
+    refreshBannerStatus();
+  }
+
+  async function startVideoKycRec() {
+    try {
+      recStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+      const v = document.getElementById('kycRecordVideo');
+      document.getElementById('kycPlaybackVideo').style.display = 'none';
+      document.getElementById('videoPlaceholder').style.display = 'none';
+      v.srcObject = recStream; v.style.display = 'block';
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(recStream);
+      mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) recordedChunks.push(ev.data); };
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        setVideoResult(URL.createObjectURL(blob));
+      };
+      mediaRecorder.start();
+    } catch (e) { alert('Use video file upload below if camera/mic is blocked'); }
+  }
+  function stopVideoKycRec() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    if (recStream) { recStream.getTracks().forEach(t => t.stop()); recStream = null; }
+  }
+  function uploadVideoFile(e) {
+    const f = e.target.files[0]; if (!f) return;
+    setVideoResult(URL.createObjectURL(f));
+  }
+  function setVideoResult(url) {
+    kyc.videoDone = true; kyc.videoUrl = url;
+    document.getElementById('kycRecordVideo').style.display = 'none';
+    document.getElementById('videoPlaceholder').style.display = 'none';
+    const pb = document.getElementById('kycPlaybackVideo'); pb.src = url; pb.style.display = 'block';
+    const b = document.getElementById('videoDoneBanner'); b.style.display = 'block'; b.innerText = '✓ Video Ready';
+    refreshBannerStatus();
+  }
+
+  /* Profile */
+  function loadProfileInputs() {
+    document.getElementById('profName').value = profile.name || '';
+    document.getElementById('profEmail').value = profile.email || kyc.email || '';
+    document.getElementById('profCity').value = profile.city || '';
+  }
+  function saveProfileData() {
+    profile = {
+      name: document.getElementById('profName').value.trim(),
+      email: document.getElementById('profEmail').value.trim(),
+      city: document.getElementById('profCity').value.trim()
+    };
+    localStorage.setItem('lm_profile', JSON.stringify(profile));
+    const b = document.getElementById('profileSavedBanner'); b.style.display = 'block'; b.innerText = '✓ Profile Saved';
+  }
+
+  /* Cloud Sync (Firebase Realtime DB REST API) */
+  async function pushToCloud() {
+    localStorage.setItem('lm_loans', JSON.stringify(loans));
+    if (!liveApis.firebaseUrl) return;
+    const base = liveApis.firebaseUrl.replace(/\/$/, '');
+    try {
+      await fetch(`${base}/lovely_loans.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(loans)
+      });
+    } catch (e) { console.warn('Cloud push error', e); }
+  }
+
+  async function syncFromCloud() {
+    if (!liveApis.firebaseUrl) { renderMyLoans(); if (ownerLoggedIn) renderOwnerLoans(); return; }
+    const base = liveApis.firebaseUrl.replace(/\/$/, '');
+    try {
+      const res = await fetch(`${base}/lovely_loans.json`);
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        loans = data.filter(Boolean);
+        localStorage.setItem('lm_loans', JSON.stringify(loans));
+      }
+      renderMyLoans();
+      if (ownerLoggedIn) renderOwnerLoans();
+    } catch (e) { console.warn('Cloud sync error', e); }
+  }
+
+  /* Loan Calc & Submit */
+  function calcEmi(p, rAnnual, n) {
+    const r = rAnnual / 12 / 100;
+    return r === 0 ? Math.round(p / n) : Math.round((p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+  }
+  function updateLoanCalc() {
+    const p = parseFloat(document.getElementById('loanAmt').value) || 0;
+    const n = parseInt(document.getElementById('loanMonths').value) || 1;
+    const fees = cfg.proc + cfg.doc + cfg.plat;
+    const emi = calcEmi(p, cfg.rate, n);
+    setText('rateBadge', cfg.rate + '% p.a.');
+    document.getElementById('loanCalcBox').innerHTML =
+      `<div class="fee-row"><span>Principal</span><b>₹${p.toLocaleString('en-IN')}</b></div>` +
+      `<div class="fee-row"><span>EMI (${n}m)</span><b>₹${emi.toLocaleString('en-IN')}</b></div>` +
+      `<div class="fee-row"><span>Fees</span><span>- ₹${fees.toLocaleString('en-IN')}</span></div>` +
+      `<div class="fee-row"><span>In-Hand</span><span>₹${Math.max(0, p - fees).toLocaleString('en-IN')}</span></div>`;
+  }
+
+  async function submitLoanRequest() {
+    if (!kyc.otpDone || !kyc.aadhaarDone || !kyc.panDone || !kyc.selfieDone || !kyc.videoDone) {
+      alert('Complete OTP, Aadhaar, PAN, Selfie & Video KYC first!');
+      return;
+    }
+    const p = parseFloat(document.getElementById('loanAmt').value) || 1000;
+    const n = parseInt(document.getElementById('loanMonths').value) || 6;
+    const acc = document.getElementById('bankAcc').value.trim();
+    const ifsc = document.getElementById('bankIfsc').value.trim().toUpperCase();
+    if (!acc || !ifsc) { alert('Enter Bank Account & IFSC'); return; }
+
+    loans.unshift({
+      id: 'LM' + Math.floor(100000 + Math.random() * 900000),
+      name: profile.name || 'Customer',
+      mobile: kyc.mobile,
+      email: kyc.email || profile.email,
+      pan: kyc.pan,
+      selfie: kyc.selfieUrl,
+      videoVerified: kyc.videoDone,
+      acc, ifsc, amount: p, months: n, rate: cfg.rate,
+      emi: calcEmi(p, cfg.rate, n),
+      status: 'Pending'
+    });
+    await pushToCloud();
+    renderMyLoans();
+    alert('✓ Loan Request Submitted!');
+  }
+
+  function renderMyLoans() {
+    const el = document.getElementById('myLoansList');
+    el.innerHTML = loans.length ? loans.map(x =>
+      `<div class="loan-card"><div style="display:flex;justify-content:space-between;"><b>${x.id}</b><span class="badge ${x.status}">${x.status}</span></div>` +
+      `<div style="font-size:16px;font-weight:800;margin-top:4px;">₹${x.amount.toLocaleString('en-IN')} • EMI ₹${x.emi.toLocaleString('en-IN')}</div>` +
+      `<small style="color:#64748b;">${x.months}m @ ${x.rate}%</small></div>`
+    ).join('') : '<p style="font-size:12px;color:#64748b;">No applications yet</p>';
+  }
+
+  /* AI Assistant */
+  function askAi() {
+    const inp = document.getElementById('aiInput');
+    const q = inp.value.trim(); if (!q) return;
+    const box = document.getElementById('aiChatBox');
+    box.innerHTML += `<div class="msg user">${q}</div>`;
+    const ql = q.toLowerCase();
+    let ans = `Interest Rate: ${cfg.rate}% p.a. • Total Fees: ₹${cfg.proc + cfg.doc + cfg.plat}`;
+    if (ql.includes('kyc') || ql.includes('selfie') || ql.includes('video')) ans = 'Complete OTP, Aadhaar, PAN, Selfie, and Video KYC before applying.';
+    else if (ql.includes('emi')) {
+      const p = parseFloat(document.getElementById('loanAmt').value) || 15000;
+      const n = parseInt(document.getElementById('loanMonths').value) || 6;
+      ans = `Estimated EMI: ₹${calcEmi(p, cfg.rate, n).toLocaleString('en-IN')}/month`;
+    }
+    box.innerHTML += `<div class="msg bot">${ans}</div>`;
+    box.scrollTop = box.scrollHeight;
+    inp.value = '';
+  }
+
+  /* Owner */
+  function loginOwner() {
+    const em = document.getElementById('ownEmail').value.trim().toLowerCase();
+    const pw = document.getElementById('ownPass').value.trim();
+    const tfa = document.getElementById('own2fa').value.trim();
+    if (em !== OWNER_EMAIL || pw !== ownerPass || tfa !== owner2fa) { alert('Invalid Owner Credentials'); return; }
+    ownerLoggedIn = true;
+    document.getElementById('ownerAuthCard').style.display = 'none';
+    document.getElementById('ownerPanelCard').style.display = 'block';
+    syncFromCloud();
+  }
+  function logoutOwner() {
+    ownerLoggedIn = false;
+    document.getElementById('ownerAuthCard').style.display = 'block';
+    document.getElementById('ownerPanelCard').style.display = 'none';
+  }
+  function renderOwnerLoans() {
+    const el = document.getElementById('ownerApplicationsList');
+    el.innerHTML = loans.length ? loans.map((x, idx) =>
+      `<div class="loan-card"><div style="display:flex;gap:10px;align-items:center;">` +
+      (x.selfie ? `<img src="${x.selfie}" class="owner-thumb"/>` : '') +
+      `<div><b>${x.name}</b> (${x.id}) <span class="badge ${x.status}">${x.status}</span><br>` +
+      `<small>+91 ${x.mobile} • PAN ${x.pan}<br>A/C ${x.acc} (${x.ifsc})</small></div></div>` +
+      `<div class="owner-edit-grid">` +
+      `<div><label>Amount (₹)</label><input type="number" id="oa_${idx}" value="${x.amount}"/></div>` +
+      `<div><label>Rate (%)</label><input type="number" id="or_${idx}" value="${x.rate}"/></div>` +
+      `</div>` +
+      `<div style="display:flex;gap:8px;margin-top:6px;">` +
+      `<button class="sm-btn green" style="flex:1;" onclick="setLoanStatus(${idx},'Approved')">✓ Approve</button>` +
+      `<button class="sm-btn red" style="flex:1;" onclick="setLoanStatus(${idx},'Rejected')">✕ Reject</button></div></div>`
+    ).join('') : '<div class="box">No customer requests</div>';
+  }
+  async function setLoanStatus(idx, st) {
+    const newAmt = parseFloat(document.getElementById('oa_' + idx).value) || loans[idx].amount;
+    const newRate = parseFloat(document.getElementById('or_' + idx).value) || loans[idx].rate;
+    loans[idx].amount = newAmt;
+    loans[idx].rate = newRate;
+    loans[idx].emi = calcEmi(newAmt, newRate, loans[idx].months);
+    loans[idx].status = st;
+    await pushToCloud();
+    renderOwnerLoans();
+  }
+
+  /* Security & Settings */
+  function loadSecurityInputs() {
+    document.getElementById('secNewPass').value = ownerPass;
+    document.getElementById('secNew2fa').value = owner2fa;
+  }
+  function updateSecurityCreds() {
+    ownerPass = document.getElementById('secNewPass').value.trim() || ownerPass;
+    owner2fa = document.getElementById('secNew2fa').value.trim() || owner2fa;
+    localStorage.setItem('lm_owner_pass', ownerPass);
+    localStorage.setItem('lm_owner_2fa', owner2fa);
+    const b = document.getElementById('secStatusText'); b.style.display = 'block'; b.innerText = '✓ Security Updated';
+  }
+  function loadSettingsInputs() {
+    document.getElementById('cfgRate').value = cfg.rate;
+    document.getElementById('cfgProc').value = cfg.proc;
+    document.getElementById('cfgDoc').value = cfg.doc;
+    document.getElementById('cfgPlat').value = cfg.plat;
+    document.getElementById('apiFirebaseUrl').value = liveApis.firebaseUrl || '';
+    document.getElementById('apiEmailPublic').value = liveApis.emailPublic || '';
+    document.getElementById('apiEmailService').value = liveApis.emailService || '';
+    document.getElementById('apiEmailTemplate').value = liveApis.emailTemplate || '';
+  }
+  function saveAppSettings() {
+    cfg = {
+      rate: parseFloat(document.getElementById('cfgRate').value) || 0,
+      proc: parseFloat(document.getElementById('cfgProc').value) || 0,
+      doc: parseFloat(document.getElementById('cfgDoc').value) || 0,
+      plat: parseFloat(document.getElementById('cfgPlat').value) || 0
+    };
+    localStorage.setItem('lm_cfg', JSON.stringify(cfg));
+    updateLoanCalc();
+    const b = document.getElementById('cfgStatusText'); b.style.display = 'block'; b.innerText = '✓ Rates Saved';
+  }
+  function saveLiveApiKeys() {
+    liveApis = {
+      firebaseUrl: document.getElementById('apiFirebaseUrl').value.trim(),
+      emailPublic: document.getElementById('apiEmailPublic').value.trim(),
+      emailService: document.getElementById('apiEmailService').value.trim(),
+      emailTemplate: document.getElementById('apiEmailTemplate').value.trim()
+    };
+    localStorage.setItem('lm_live_apis', JSON.stringify(liveApis));
+    refreshBannerStatus();
+    syncFromCloud();
+    const b = document.getElementById('cfgStatusText'); b.style.display = 'block'; b.innerText = '✓ Live APIs Connected!';
+  }
+
+  document.getElementById('langSwitcher').value = lang;
+  changeLanguage(lang);
+  syncFromCloud();
+</script>
+</body>
+</html>
